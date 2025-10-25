@@ -928,3 +928,11 @@ class Film {
  - LoadingAnimationWidget: Widget vindo de um package que permite criarmos elementos visuais de "Loading". É utilizado para fazer o carregamento na primeira página da aplicação.
 
 - Visibily: O Visibilty, que aceita somente um "filho" (child), é um Widget que permite, através de um boolean, determinar se tal elemento estará visível ou não.
+
+
+## Conexão com a API e Uso de Dados:
+
+- Método getFilm(): através de uma URL fixa (a qual, descrita pela própria API, serve para pegar todos os filmes e não um único), faz um get para tentar se conectar e pegar os elementos da API. Se o código for "200", ou seja, positivo para a conexão, fará a decodificação do body do responseData (uma lista que vai servir para manter os dados pegos da API para depois ser decodificado). Logo depois, uma lista "films" mapeia os dados advindos desse responseData, enviando para um método que irá, digamos assim, "organizar" e "limpar" o JSON recebido (esse método está dentro da classe "Film", em outra página dart), depois enviando para a lista. Outras funções desse método são a filtragem de 4 filmes específicos, escolhido por nós, desenvolvedores dessa aplicação, para serem mostrados em um carousel específico, assim, é feita uma procura dos filmes com os mesmos títulos especificados pouco antes em uma lista chamada "FavoriteFilms".
+ A filtragem para o filme único após ser pesquisado é feita dentro do próprio TextField, após ser "submitado" o texto escrito pelo usuário, conforme descrito anteriormente nos Widgets.
+
+- Classe Film: A classe filme terá a função específica de pegar todos os filmes enviados pelo getFilm e tira-los do Json recebendo de parâmetro o "Data" (vindo da variável Json que recebe do responsedata), permitindo assim, escolhermos filmes específicos ou todos.
