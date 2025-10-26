@@ -1,24 +1,32 @@
-### Protótipo
+# Protótipo
 
 O Prototipo do app conta com 3 telas, sendo elas a "Tela Inicial", "HomeScreen" e a "Tabela de Filmes"
 
-Tela de login: 
+## Tela de login
+Essa tela conta com um fundo simples apresentando alguns dos personagens mais icônicos da Studios Ghibli, a logo do app e um botão que ao ser clicado, direciona o usuário para a HomeScreen
 
 <img width="256" height="548" alt="image" src="https://github.com/user-attachments/assets/be0f1f0b-a002-4d58-bbdc-29591af7727d" />
 
 
-HomeScreen:
+## HomeScreen
+A HomeScreen por sua vez, é elaborada para algumas abas, como "Escolha dos editores" (Filmes ghibli preferidos do Nicollas e do Alex) e "Tabela de Filmes". A "Escolha dos editores" é formada por um carrossel de rolagem horizontal com 4 imagens de posters. A "Tabela de filmes" segue o mesmo padrão, porém, ao invés de mostrar apenas a imagem dos filmes, ela conta com o sistema de cars, estes oferecem a imagem do poster, o titulo do filme e seu ano de lançamento, ao clicar em qualquer um dos filmes dentro desta aba, o usuário é redirecionado para outra tela  
 
-<img width="257" height="549" alt="image" src="https://github.com/user-attachments/assets/95db95eb-4832-4812-8ac4-6154148e9493" />
+<img width="284" height="601" alt="image" src="https://github.com/user-attachments/assets/2379b016-dfa1-44b1-acae-3bd26c394185" />
 
 
-Tabela de Filmes: 
+
+## Tabela de Filmes
+Por fim temos a tela que mostra a tabela de filmes, essa tabela também segue o modelo de cards,no entanto, estes tem o adicional da sinopse do filme de cada um, bem como a data de lançamento completa (DD/MM-AAAA), diferentemente da anterior que mostrava apenas o ano de lançamento
 
 <img width="253" height="550" alt="image" src="https://github.com/user-attachments/assets/1fbbbf2a-3a88-4051-9774-819551ef96ee" />
 
 
+## Widgets
 
 |Widget|Função|
 |:---|:---|
-|sim|aaaaa|
-
+|HOME|Ao ser clicada, leva o usuario para a pagina HomeScreen|
+|CHEVRON|Indica que ao ser clicado volta para outra aba|
+|CLOCK|Indica ao usuário o horário|
+|SIGNAL|Indica ao usuário sua cobertura de rede|
+|WIFI|Indica ao usuário a conexão com rede wifi|
