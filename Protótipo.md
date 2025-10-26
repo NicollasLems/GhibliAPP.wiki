@@ -30,3 +30,9 @@ Por fim temos a tela que mostra a tabela de filmes, essa tabela também segue o 
 |CLOCK|Indica ao usuário o horário|
 |SIGNAL|Indica ao usuário sua cobertura de rede|
 |WIFI|Indica ao usuário a conexão com rede wifi|
+
+
+## Mapa de navegação
+
+<img width="426" height="542" alt="image" src="https://github.com/user-attachments/assets/5caf7d91-b023-42f2-b52b-cfbcb710ba15" />
+
