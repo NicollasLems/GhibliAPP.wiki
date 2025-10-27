@@ -1,4 +1,5 @@
-# Codificação
+## Codificação
+- Códigos para o projeto inicial da aplicação utilizando-se dos dados da API. Baseado nos protótipos desenvolvidos no Figma.
 
  ### Main
 ```dart
