@@ -5,13 +5,13 @@
 import 'package:flutter/material.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:dots_indicator/dots_indicator.dart';
+import 'package:ghibliapi/films_table.dart';
 import 'package:ghibliapi/persons.dart';
 import 'firstpage.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'filmsclass.dart';
 import 'Credits.dart';
-import 'films_table.dart';
 
 void main() {
   runApp(const FilmsPage());
@@ -41,7 +41,16 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {  
+  Film? FilteredFilm;
+  List<Film> Favoritefilms = [];
+  List<Film> films = [];
 
+  List<Person> people = [];
+//  List<Person> FindPersonFilm = [];
+
+  int currentIndex = 0;
+
+  bool HasImage = true;
   bool Carousel = true;
   bool Search = false;
 
@@ -50,16 +59,22 @@ void initState(){
   super.initState();
   getFilm();
 }
-
 Future<void> getFilm() async{
-  var url = 'https://ghibliapi.vercel.app/films';
-  var response = await http.get(Uri.parse(url));
+  List url = [
+  'https://ghibliapi.vercel.app/films',
+  'https://ghibliapi.vercel.app/people',
+  ];
 
-  if (response.statusCode == 200){
-    final List<dynamic> responseData = jsonDecode(response.body);
+  var filmsResponse = await http.get(Uri.parse(url[0]));
+  var peopleResponse = await http.get(Uri.parse(url[1]));
+
+  if (filmsResponse.statusCode == 200 && peopleResponse.statusCode == 200){
+    final List<dynamic> FilmResponseData = jsonDecode(filmsResponse.body);
+    final List<dynamic> PeopleResponseData = jsonDecode(peopleResponse.body);
+    
     setState((){
-  films = responseData.map((json) => Film.fromJson(json)).toList();
-
+  films = FilmResponseData.map((json) => Film.fromJson(json)).toList();
+  people = PeopleResponseData.map((json) => Person.fromJson(json)).toList();
       List<String> FavoriteFilms = [
       'Ponyo',
       'Howl\'s Moving Castle',
@@ -74,10 +89,6 @@ Future<void> getFilm() async{
     }  
      }
   
-  Film? FilteredFilm;
-  List<Film> Favoritefilms = [];
-  List<Film> films = [];
-  int currentIndex = 0;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -113,25 +124,24 @@ Future<void> getFilm() async{
           ),
 
           child: TextField(
-          onSubmitted: (String inputName) async {
-    final filmFound = films.firstWhere(
+  onSubmitted: (String inputName) async {
+    var filmFound = films.firstWhere(
     (film) => (film.title ?? '').toLowerCase() == inputName.toLowerCase(),
     );
     
-    setState(() {
-    if(filmFound == null){
-      Carousel = true;
-      Search = false;
-      FilteredFilm = null;
-    }
-      else{
-    FilteredFilm = filmFound;
-    Carousel = false;
-    Search = true;
-      }
-
-
-  });
+ if (filmFound == ''){
+     Carousel = true;
+     Search = false;
+     filmFound = films.first;
+}
+ else{
+  setState((){
+   FilteredFilm = filmFound;
+   Carousel = false;
+   Search = true;
+ }
+  );
+}
 },
             textAlign: TextAlign.left,
             decoration: InputDecoration(
@@ -324,11 +334,9 @@ Visibility(
               Column(
                 children: [
                   Container(
-                    child: Image.network("${film.image}", fit: BoxFit.fill,),
                     width: 240,
                     height: 180,
-                    decoration: BoxDecoration(
-              ),
+                    child: Image.network("${film.image}", fit: BoxFit.fill,),
               ),
                   Text(film.title ?? 'No Title', 
                   style: TextStyle(
@@ -372,7 +380,7 @@ Visibility(
             ),
             )),
             SizedBox(
-              height: 16,
+              height: 36
             ),
             Visibility(
           visible: Carousel,
@@ -387,25 +395,22 @@ Visibility(
                 spacing: 80,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  IconButton(onPressed: null, icon: Icon(Icons.notifications, color: Colors.black)),
 
                   IconButton(onPressed: (){
                   Navigator.push(context,
                   MaterialPageRoute(builder: (context) => StartPage()));
                   }, icon: Icon(Icons.home, color: Colors.black)),
-
-                  IconButton(onPressed:() {
-                  Navigator.push(context,
-                  MaterialPageRoute(builder: (context) => Persons(AllFilms: films)));
-                  } , icon: Icon(Icons.person, color: Colors.black)),
                 ],
-              )        
+              )
+              
               )
               ) 
-          ],         
+          ],
+        
+          
         ),
       ),
-      )
+      ) 
     );
   }
 }
