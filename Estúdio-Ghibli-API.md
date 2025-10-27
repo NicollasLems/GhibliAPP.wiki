@@ -13,7 +13,7 @@
 |:---|:---|
 | Pega todos os filmes | https://ghibliapi.vercel.app/films |
 
-| Atributos |
+| Atributos | Função |
 |:---| :---|
 | id | Identificador do filme |
 | title | Título do filme |
@@ -50,3 +50,24 @@
 | Método | Função |
 |:---|:---|
 | GET | Serve para puxarmos os dados da API, criando uma conexão com a mesma e seu conteúdo. |
+
+### Dicionário de Dados (Films):
+| Atributos | Função | Tipo de Dado |
+|:---| :---| :--- |
+| id | Identificador do filme | String | 
+| title | Título do filme | String |
+| original_title | Título original do filme, ou seja, em japonês | String |
+| original_title_romanised | Título original do filme, mas em outro estilo | String |
+| image | Imagem do filme | String |
+| movie_banner | Banner do filme| String |
+| description | Descrição do filme | String |
+| director | Nome do diretor do filme | String |
+| producer | Nome do produtor do filme | String |
+| release_date | Data de lançamento do filme | String |
+| running_time | Duração do filme | String |
+| rt_score | Pontuação do filme | String |
+| url | URL do filme | String |
+| people | Personagens do  filme | List | 
+| species | Espécies do filme | List |
+| locations | Localizações do filme | List |
+| vehicles | Veículos do filme | List |
