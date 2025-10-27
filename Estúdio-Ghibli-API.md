@@ -14,10 +14,26 @@
 | Pega todos os filmes | https://ghibliapi.vercel.app/films |
 
 | Atributos |
-|:---|
-| ID |
-| ID |
-| ID |
+|:---| :---|
+| id | Identificador do filme |
+| title | Título do filme |
+| original_title | Título original do filme, ou seja, em japonês |
+| original_title_romanised | Título original do filme, mas em outro estilo |
+| image | Imagem do filme |
+| movie_banner | Banner do filme|
+| description | Descrição do filme |
+| director | Nome do diretor do filme |
+| producer | Nome do produtor do filme |
+| release_date | Data de lançamento do filme |
+| running_time | Duração do filme |
+| rt_score | Pontuação do filme |
+| people | Personagens do  filme |
+| species | Espécies do filme |
+| locations | Localizações do filme |
+| vehicles | Veículos do filme |
+| url | URL do filme |
+
+
  #### Lista de Endpoints da API:
  - Nota: todos são capazes de pegar um valor único (um único filme, um único personagem, uma única localização e assim por diante) através do id, sendo o "molde:" 'https://ghibliapi.vercel.app/<type>/<id>' (sendo "<type>" colocado por mim mesmo para representar os tipos de endpoints, veículos, pessoas, etc. E "<id>", especificado pela própria API).
 
