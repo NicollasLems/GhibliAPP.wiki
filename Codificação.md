@@ -1,6 +1,43 @@
 ## Codificação
 - Códigos para o projeto inicial da aplicação utilizando-se dos dados da API. Baseado nos protótipos desenvolvidos no Figma.
 
+### Conexão com a API
+
+- Método getFilm(): através de uma URL fixa (a qual, descrita pela própria API, serve para pegar todos os filmes e não um único), faz um get para tentar se conectar e pegar os elementos da API. Se o código for "200", ou seja, positivo para a conexão, fará a decodificação do body do responseData (uma lista que vai servir para manter os dados pegos da API para depois ser decodificado). Logo depois, uma lista "films" mapeia os dados advindos desse responseData, enviando para um método que irá, digamos assim, "organizar" e "limpar" o JSON recebido (esse método está dentro da classe "Film", em outra página dart), depois enviando para a lista. Outras funções desse método são a filtragem de 4 filmes específicos, escolhido por nós, desenvolvedores dessa aplicação, para serem mostrados em um carousel específico, assim, é feita uma procura dos filmes com os mesmos títulos especificados pouco antes em uma lista chamada "FavoriteFilms".
+ A filtragem para o filme único após ser pesquisado é feita dentro do próprio TextField, após ser "submitado" o texto escrito pelo usuário, conforme descrito anteriormente nos Widgets.
+
+- Classe Film: A classe filme terá a função específica de pegar todos os filmes enviados pelo getFilm e tira-los do Json recebendo de parâmetro o "Data" (vindo da variável Json que recebe do responsedata), permitindo assim, escolhermos filmes específicos ou todos.
+
+### Widgets Utilizados
+
+| Widget| Função |
+|:---|:---|
+| Center | Utilizado para a centralização de elementos "filhos" |
+| Column | Widget que, além de aceitar vários "filhos", ou seja, é Children. Funciona para alinhar os seus "filhos" verticalmente, em formato de coluna |
+| Container | O container podemos exemplificar como uma "Div" no HTML, é um espaço determinado por nós que permite personalizações (se utilizar do BoxDecoration, dentre outros atributos desse widget). É um elemento fixo, ou seja, não é alterado conforme a proporção da tela e aceita um "filho" |
+| SizedBox | Como o anterior, pode ser exemplificado como uma "Div", sendo utilizado no projeto para delimitar espaços para os textos e outros elementos.  Aceita somente um "filho |
+| Row | O Row faz uma função semelar ao do Column, porém, invés de alinhar verticalmente, alinha horizontalmente. É utilizado no projeto quando se tem a necessidade de deixar algum elemento na horizontal, como no Container com os IconButtons. Aceita diversos "filhos", ou seja, é Children |
+| AssetImage | AssetImage é um Widget que, resumidamente, serve para pegar imagens que estejam no projeto localmente. É utilizado para os Backgrounds |
+| NetworkImage | Semelhante ao anterior, porém, pega imagens na internet através de uma URL. É utilizado para exibir as imagens dos filmes vindos da API |
+| Text | Widget que permite inserirmos um texto na aplicação. No projeto existe duas formas: um Text que é um texto escrito por nós mesmos, e aqueles que são pegos diretamente da API |
+| TextField | Similar ao Text, porém, permite que o usuário da aplicação escreva algo e envie. No caso do nosso projeto, o usuário pode escrever os nomes de cada filme (em inglês) e assim, puxar um Card pequeno que apresenta uma descrição, título e produtor do mesmo, isso através de uma variável "InputName" que é utilizada para fazer um "comparativo", digamos assim, procurando na lista "films" um filme de mesmo nome do "InputName". Essa verificação é feita com os caracteres de cada um em minúsculo, conforme a função "tolowercase", para impedir complicações na hora da filtragem. Também está sendo feita uma verificação para caso o usuário escreva incorretamente, para assim, não travar a aplicação |
+| IconButton | Esse Widget serve para a criação de um ícone que sirva como botão, ou seja, por exemplo, se eu apertar no ícone de casa dentro da aplicação, eu ativarei um método específico após o clique, que nesse caso, é uma navegação até a página inicial de carregamento |
+| GestureDetector | O GestureDetector serve para que possamos verificar o "contato" do usuário com elementos da nossa aplicação. Para exemplificar, utilizaremos o seu uso no nosso projeto: Através de um texto com o link da API, na página de créditos, o usuário poderá ser direcionado ao site da API utilizada através do clique no texto. Em resumo, permite verificarmos o toque do usuário para fazermos determinada ação. Possui outros atributos como o "onDoubleTap", que nesse caso, fará uma ação específica ou não, quando tal elemento for apertado duas vezes. Possui somente um "filho", ou seja, é child. Esse child será o "Widget" que ativará a função quando clicado |
+| ListView | Permite criarmos uma lista de Widgets infinitos, nesse caso, cria uma lista de "Cards". O ListView é similar ao Carousel em funcionamento, nós determinamos a quantidade de elementos visuais (no nosso caso, baseado na quantidade de filmes da API) e logo depois, determinamos o tipo de Widget a ser retornado para cada filme existente na lista |
+| DotsIndicator| O DotsIndicator vem de um package, ele serve para que possarmos criar um widget de pontos e manipularmos para, por exemplo (baseado em nosso projeto), mude o ponto e a cor o ponto atual conforme o elemento passado do carousel, fazendo uma conexão "visual" do carousel de imagens (que nesse caso, são os filmes favoritos) com o ponto atual |
+| CarouselSlider | Widget pego de package que permite criarmos um carousel de imagens, textos, dentre outros elementos. No nosso caso, utilizarmos de dados da própria API, utilizando a lista que recebe esses dados com o MAP, para mapear (semelhante a um index) os elementos que aparecerão em cada "caixa" do carousel |
+| LoadingAnimationWidget | Widget vindo de um package que permite criarmos elementos visuais de "Loading". É utilizado para fazer o carregamento na primeira página da aplicação |
+| Visibility |  O Visibilty, que aceita somente um "filho" (child), é um Widget que permite, através de um boolean, determinar se tal elemento estará visível ou não |
+
+### Métodos Utilizados 
+
+| Nome | Função|
+|:---|:---|
+| FROMJSON() | Serve para "abrir o json", convertendo o arquivo json para um objeto que depois é utilizado na aplicação |
+| ADICIONARURL() |  Método que recebe de parâmetro uma string. Sua função é abrir a URL com base na string recebida, levando o usuário para o site da API. |
+| INICIAR() | Método dentro da página inicial que serve para iniciar a aplicação após passar um determinado tempo, conforme no "Timer(const Duration(...)..." |
+
+### Códigos
  ### Main
 ```dart
 import 'package:flutter/material.dart';
@@ -840,7 +877,7 @@ class Film {
         producer = data['producer'] as String?,
         releaseDate = data['release_date'] as String?,
         runningTime = data['running_time'] as String?,
-        rtScore = data['rt_score'] as String?,
+        rtScore = data['rt_score'] as String?, // Abaixo estão alguns atributos que poderão ser utilizados futuramente.
         people = const [],
         species = const [],
         locations = const [],
@@ -848,57 +885,6 @@ class Film {
         url = data['url'] as String?;
 }
 ```
-
-## Widgets Utilizados:
-
- - Center: Widget que centraliza o elemento"filho", ou seja, deixa esse elemento no centro da tela verticalmente e horizontalmente.
-
- - Column: Widget que, além de aceitar vários "filhos", ou seja, é Children. Funciona para alinhar os seus "filhos" verticalmente, em formato de coluna.
-
- - Container: O container podemos exemplificar como uma "Div" no HTML, é um espaço determinado por nós que permite personalizações (se utilizar do BoxDecoration, dentre outros atributos desse widget). É um elemento fixo, ou seja, não é alterado conforme a proporção da tela e aceita um "filho".
-
- - SizedBox: Como o anterior, pode ser exemplificado como uma "Div", sendo utilizado no projeto para delimitar espaços para os textos e outros elementos.  Aceita somente um "filho".
-
- - Row:  O Row faz uma função semelar ao do Column, porém, invés de alinhar verticalmente, alinha horizontalmente. É utilizado no projeto quando se tem a necessidade de deixar algum elemento na horizontal, como no Container com os IconButtons. Aceita diversos "filhos", ou seja, é Children.
- 
- - AssetImage: AssetImage é um Widget que, resumidamente, serve para pegar imagens que estejam no projeto localmente. É utilizado para os Backgrounds.
-
- - NetWorkImage: Semelhante ao anterior, porém, pega imagens na internet através de uma URL. É utilizado para exibir as imagens dos filmes vindos da API.
-
- - Text: Widget que permite inserirmos um texto na aplicação. No projeto existe duas formas: um Text que é um texto escrito por nós mesmos, e aqueles que são pegos diretamente da API.
-
- - TextField: Similar ao Text, porém, permite que o usuário da aplicação escreva algo e envie. No caso do nosso projeto, o usuário pode escrever os nomes de cada filme (em inglês) e assim, puxar um Card pequeno que apresenta uma descrição, título e produtor do mesmo, isso através de uma variável "InputName" que é utilizada para fazer um "comparativo", digamos assim, procurando na lista "films" um filme de mesmo nome do "InputName". Essa verificação é feita com os caracteres de cada um em minúsculo, conforme a função "tolowercase", para impedir complicações na hora da filtragem. Também está sendo feita uma verificação para caso o usuário escreva incorretamente, para assim, não travar a aplicação.
- 
- - IconButton: Esse Widget serve para a criação de um ícone que sirva como botão, ou seja, por exemplo, se eu apertar no ícone de casa dentro da aplicação, eu ativarei um método específico após o clique, que nesse caso, é uma navegação até a página inicial de carregamento.
-
- - GestureDetector: O GestureDetector serve para que possamos verificar o "contato" do usuário com elementos da nossa aplicação. Para exemplificar, utilizaremos o seu uso no nosso projeto: Através de um texto com o link da API, na página de créditos, o usuário poderá ser direcionado ao site da API utilizada através do clique no texto. Em resumo, permite verificarmos o toque do usuário para fazermos determinada ação. Possui outros atributos como o "onDoubleTap", que nesse caso, fará uma ação específica ou não, quando tal elemento for apertado duas vezes. Possui somente um "filho", ou seja, é child. Esse child será o "Widget" que ativará a função quando clicado.
- 
- - ListView: Permite criarmos uma lista de Widgets infinitos, nesse caso, cria uma lista de "Cards". O ListView é similar ao Carousel em funcionamento, nós determinamos a quantidade de elementos visuais (no nosso caso, baseado na quantidade de filmes da API) e logo depois, determinamos o tipo de Widget a ser retornado para cada filme existente na lista.
-
- - DotsIndicator: O DotsIndicator vem de um package, ele serve para que possarmos criar um widget de pontos e manipularmos para, por exemplo (baseado em nosso projeto), mude o ponto e a cor o ponto atual conforme o elemento passado do carousel, fazendo uma conexão "visual" do carousel de imagens (que nesse caso, são os filmes favoritos) com o ponto atual.
-
- - CarouselSlider: Widget pego de package que permite criarmos um carousel de imagens, textos, dentre outros elementos. No nosso caso, utilizarmos de dados da própria API, utilizando a lista que recebe esses dados com o MAP, para mapear (semelhante a um index) os elementos que aparecerão em cada "caixa" do carousel.
-
- - LoadingAnimationWidget: Widget vindo de um package que permite criarmos elementos visuais de "Loading". É utilizado para fazer o carregamento na primeira página da aplicação.
-
-- Visibily: O Visibilty, que aceita somente um "filho" (child), é um Widget que permite, através de um boolean, determinar se tal elemento estará visível ou não.
-
-
-## Conexão com a API e Uso de Dados:
-
-- Método getFilm(): através de uma URL fixa (a qual, descrita pela própria API, serve para pegar todos os filmes e não um único), faz um get para tentar se conectar e pegar os elementos da API. Se o código for "200", ou seja, positivo para a conexão, fará a decodificação do body do responseData (uma lista que vai servir para manter os dados pegos da API para depois ser decodificado). Logo depois, uma lista "films" mapeia os dados advindos desse responseData, enviando para um método que irá, digamos assim, "organizar" e "limpar" o JSON recebido (esse método está dentro da classe "Film", em outra página dart), depois enviando para a lista. Outras funções desse método são a filtragem de 4 filmes específicos, escolhido por nós, desenvolvedores dessa aplicação, para serem mostrados em um carousel específico, assim, é feita uma procura dos filmes com os mesmos títulos especificados pouco antes em uma lista chamada "FavoriteFilms".
- A filtragem para o filme único após ser pesquisado é feita dentro do próprio TextField, após ser "submitado" o texto escrito pelo usuário, conforme descrito anteriormente nos Widgets.
-
-- Classe Film: A classe filme terá a função específica de pegar todos os filmes enviados pelo getFilm e tira-los do Json recebendo de parâmetro o "Data" (vindo da variável Json que recebe do responsedata), permitindo assim, escolhermos filmes específicos ou todos.
-
-## Tabela de Métodos Utilizados:
-
-|Widget|Função|
-|:---|:---|
-|GET|Utilizado para pegar dados da API|
-|FROMJSON()|Serve para "abrir o json", convertendo o arquivo json para um objeto que depois é utilizado na aplicação|
-|ADICIONARURL()|Método que recebe de parâmetro uma string. Sua função é abrir a URL com base na string recebida, levando o usuário para o site da API.|
-|INICIAR()|Método dentro da página inicial que serve para iniciar a aplicação após passar um determinado tempo, conforme no "Timer(const Duration(...)..."|
 
 ## Vídeo do Protótipo Funcional em Dart:
 
