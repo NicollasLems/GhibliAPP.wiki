@@ -389,7 +389,6 @@ Visibility(
             width: 330,
             height: 50,
             decoration: BoxDecoration(
-            color: Colors.white,
           ),
                 child: Row(
                 spacing: 80,
@@ -399,7 +398,7 @@ Visibility(
                   IconButton(onPressed: (){
                   Navigator.push(context,
                   MaterialPageRoute(builder: (context) => StartPage()));
-                  }, icon: Icon(Icons.home, color: Colors.black)),
+                  }, icon: Icon(Icons.home, color: Colors.white,)),
                 ],
               )
               
@@ -410,7 +409,10 @@ Visibility(
           
         ),
       ),
-      ) 
+      )
+      
+      
+
     );
   }
 }
@@ -491,6 +493,8 @@ class _HomeStartPageState extends State<HomeStartPage> {
  ### Films_Table
 ```dart
 import 'package:flutter/material.dart';
+import 'package:ghibliapi/Credits.dart';
+import 'package:ghibliapi/main.dart';
 import 'filmsclass.dart';
 
 class FilmsTable extends StatefulWidget {
@@ -518,119 +522,75 @@ class _FilmsTableState extends State<FilmsTable> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color.fromRGBO(10, 18, 60, 1),
-      appBar: AppBar(
-        title: const Text('Tabela de Filmes Ghibli', style: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-        ),
-        ),
-        backgroundColor: const Color.fromARGB(255, 4, 8, 59),
-      ),
+      floatingActionButton: IconButton(onPressed:() {
+      Navigator.push(context,
+      MaterialPageRoute(builder: (context) => FilmsPage()));
+      }, icon: Icon(Icons.subdirectory_arrow_left_outlined, color: Colors.white,)),
+
       body: ListView.builder(
+        itemExtent: 300,
         itemCount: widget.AllFilms.length,
         itemBuilder: (context, index) {
           final film = widget.AllFilms[index];
-          return Card(
-            margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-            child: ListTile(
-              tileColor: const Color.fromARGB(255, 4, 8, 59),
-              title: Text(
-                film.title ?? 'Sem título',
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: Colors.white),
-              ),
-              subtitle: Text(
-                film.description ?? 'Sem descrição',
-                style: const TextStyle(color: Colors.white),
-              ),
-              trailing: Text(
-                film.director ?? 'Sem diretor',
-                style: const TextStyle(
-                    fontStyle: FontStyle.italic, color: Colors.white),
-              ),
-              leading: Image.network(
-                film.image ?? '',
-                width: 100,
-                height: 100,
-                fit: BoxFit.cover,
-              ),
+          return Container(
+            decoration: BoxDecoration(
+              color: const Color.fromARGB(255, 4, 44, 64),
             ),
-          );
-        },
-      ),
-    );
-  }
-}
-```
+            child: Row(
+              mainAxisAlignment:MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 450,
+                  height: 600,
+                  child:  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadiusDirectional.circular(20),
+                      color: const Color.fromARGB(31, 108, 196, 255),
+                    ),
+                    child: Row(
 
- ### Persons
-```dart
-import 'package:flutter/material.dart';
-import 'filmsclass.dart';
+                   mainAxisAlignment:MainAxisAlignment.center,
+                  children: [ 
+                  SizedBox(
+                    width: 200,
+                    height: 250,
+                    child: Image(image: NetworkImage(film.image ?? "No Image"), fit: BoxFit.fill,),
+                  ),
+                 SizedBox(
+                  width: 10,
+                 ),
+                Column(
+                  children: [
+                    Text(film.title ?? "No Title", style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                      ),),
+                   Text(film.releaseDate ?? "No Date", style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                      ),),
+                           SizedBox(
+                      width: 200,
+                      height: 200,
+                      child:  Text(film.description ?? "No Desc", textAlign: TextAlign.justify, style: TextStyle(
+                        fontSize: 10,
+                        color: Colors.white
+                      ),),
+                           )
+                                 
+                  ],
+                     ),
+                     
+                  ]
 
-class Persons extends StatefulWidget {
-  final List<Film> AllFilms;
-  
-  const Persons({super.key, required  this.AllFilms});
-
-  @override
-  State<Persons> createState() => _FilmsTableState();
-}
-
-class _FilmsTableState extends State<Persons> {
+                ),
+                  ),
+               
 
 
+                )
+              ],
 
-  @override
-  
-  void initState() {
-    super.initState();
-    ();
-  }
-
-
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color.fromRGBO(10, 18, 60, 1),
-      appBar: AppBar(
-        title: const Text('Tabela de Filmes Ghibli', style: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.bold,
-        ),
-        ),
-        backgroundColor: const Color.fromARGB(255, 4, 8, 59),
-      ),
-      body: ListView.builder(
-        itemCount: widget.AllFilms.length,
-        itemBuilder: (context, index) {
-          final film = widget.AllFilms[index];
-          return Card(
-            margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-            child: ListTile(
-              tileColor: const Color.fromARGB(255, 4, 8, 59),
-              title: Text(
-                film.title ?? 'Sem título',
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: Colors.white),
-              ),
-              subtitle: Text(
-                film.description ?? 'Sem descrição',
-                style: const TextStyle(color: Colors.white),
-              ),
-              trailing: Text(
-                film.director ?? 'Sem diretor',
-                style: const TextStyle(
-                    fontStyle: FontStyle.italic, color: Colors.white),
-              ),
-              leading: Image.network(
-                film.image ?? '',
-                width: 100,
-                height: 100,
-                fit: BoxFit.cover,
-              ),
             ),
           );
         },
@@ -643,6 +603,7 @@ class _FilmsTableState extends State<Persons> {
  ### Credits
 ```dart
 import 'package:flutter/material.dart';
+import 'package:ghibliapi/main.dart';
 import 'firstpage.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -674,18 +635,17 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {  
-  @override
   Future<void> AdicionarURL(String url) async {
   final Uri uri = Uri.parse(url);
   launchUrl(uri);
 }
 
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           image: DecorationImage(image: AssetImage("Films_Background.png"),
-
           opacity: 1,
           ),
         ),
@@ -767,27 +727,34 @@ class _MyHomePageState extends State<MyHomePage> {
               ),
             ),
             SizedBox(
-              height: 100,
+              height: 122,
             ),
             Container(
             width: 330,
             height: 50,
             decoration: BoxDecoration(
-            color: Colors.white,
           ),
           
               child: Row(
                 spacing: 80,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  IconButton(onPressed: null, icon: Icon(Icons.notifications, color: Colors.black)),
-
+            Container(
+            width: 330,
+            height: 50,
+            decoration: BoxDecoration(
+          ),
+                child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
                   IconButton(onPressed: (){
                   Navigator.push(context,
-                  MaterialPageRoute(builder: (context) => StartPage()));
-                  }, icon: Icon(Icons.home, color: Colors.black)),
-
-                  IconButton(onPressed: null, icon: Icon(Icons.person, color: Colors.black)),
+                  MaterialPageRoute(builder: (context) => FilmsPage()));
+                  }, icon: Icon(Icons.home, color: const Color.fromARGB(255, 255, 255, 255))),
+                ],
+              )
+              
+              )
                 ],
               )
               
@@ -808,7 +775,6 @@ class _MyHomePageState extends State<MyHomePage> {
 
  ### FilmsClass
 ```dart
-
 class Film {
   String? id;
   String? title;
@@ -821,11 +787,11 @@ class Film {
   String? releaseDate;
   String? runningTime;
   String? rtScore;
+  String? url;
   List<String>? people;
   List<String>? species;
   List<String>? locations;
   List<String>? vehicles;
-  String? url;
 
   Film({
     this.id,
@@ -839,11 +805,11 @@ class Film {
     this.releaseDate,
     this.runningTime,
     this.rtScore,
+    this.url,
     this.people,
     this.species,
     this.locations,
     this.vehicles,
-    this.url,
   });
 
   /// Construtor para inicialização padrão (vazio)
@@ -859,15 +825,7 @@ class Film {
         runningTime = '',
         rtScore = '',
         image = '',
-        people = const [],
-        species = const [],
-        locations = const [],
-        vehicles = const [],
         url = '';
-
-  /// Construtor resumido (para mostrar apenas o título)
-  Film.fromJsonResumido(Map<String, dynamic> data)
-      : title = (data['title'] as String?) ?? '';
 
   /// Construtor completo — converte um JSON em um objeto Film
   Film.fromJson(Map<String, dynamic> data)
@@ -882,25 +840,15 @@ class Film {
         releaseDate = data['release_date'] as String?,
         runningTime = data['running_time'] as String?,
         rtScore = data['rt_score'] as String?,
-        people = (data['people'] is List)
-            ? List<String>.from(data['people'])
-            : <String>[],
-        species = (data['species'] is List)
-            ? List<String>.from(data['species'])
-            : <String>[],
-        locations = (data['locations'] is List)
-            ? List<String>.from(data['locations'])
-            : <String>[],
-        vehicles = (data['vehicles'] is List)
-            ? List<String>.from(data['vehicles'])
-            : <String>[],
+        people = const [],
+        species = const [],
+        locations = const [],
+        vehicles = const [],
         url = data['url'] as String?;
 }
 ```
 
 ## Widgets Utilizados:
-
- - Card: Widget para a estilização de uma determinada área como se fosse um cartão.
 
  - Center: Widget que centraliza o elemento"filho", ou seja, deixa esse elemento no centro da tela verticalmente e horizontalmente.
 
@@ -941,3 +889,20 @@ class Film {
  A filtragem para o filme único após ser pesquisado é feita dentro do próprio TextField, após ser "submitado" o texto escrito pelo usuário, conforme descrito anteriormente nos Widgets.
 
 - Classe Film: A classe filme terá a função específica de pegar todos os filmes enviados pelo getFilm e tira-los do Json recebendo de parâmetro o "Data" (vindo da variável Json que recebe do responsedata), permitindo assim, escolhermos filmes específicos ou todos.
+
+## Tabela de Métodos Utilizados:
+
+|Widget|Função|
+|:---|:---|
+|GET|Utilizado para pegar dados da API|
+|FROMJSON()|Serve para "abrir o json", convertendo o arquivo json para um objeto que depois é utilizado na aplicação|
+|ADICIONARURL()|Método que recebe de parâmetro uma string. Sua função é abrir a URL com base na string recebida, levando o usuário para o site da API.|
+|INICIAR()|Método dentro da página inicial que serve para iniciar a aplicação após passar um determinado tempo, conforme no "Timer(const Duration(...)..."|
+
+## Vídeo do Protótipo Funcional em Dart:
+
+https://github.com/user-attachments/assets/53ecb1de-e6b4-4a06-87bc-cbfc0c3902b4
+
+## Correções a Serem Feitas:
+
+ - Main.dart: Um erro com os "DOTS" (pontos do carousel de filmes favoritos) que até que seja feita a conexão e os filmes sejam reconhecidos, fica com um tamanho (length) indefinido, ou seja, causa um erro de "Dots precisa ser superior à zero". Além disso, a exclusão de um filme com imagem nula (a qual está tendo erro para reconhecer).
