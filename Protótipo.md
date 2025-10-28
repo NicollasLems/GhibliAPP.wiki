@@ -13,6 +13,12 @@ A HomeScreen por sua vez, é elaborada para algumas abas, como "Escolha dos edit
 
 <img width="284" height="601" alt="image" src="https://github.com/user-attachments/assets/2379b016-dfa1-44b1-acae-3bd26c394185" />
 
+## Tela de créditos a API
+A tela de créditos serve para mostrar o link que direciona a página web da API, a tela conta com uma aba "descrição" dessa API e seu funcionamento, existe também uma aba "comandos" que descreve quais comandos foram utilizados para a montagem de nosso app
+
+<img width="283" height="600" alt="image" src="https://github.com/user-attachments/assets/fe0edf59-a059-43c6-8cc0-7a14a31a2b5e" />
+
+
 
 
 ## Tabela de Filmes
@@ -34,7 +40,8 @@ Por fim temos a tela que mostra a tabela de filmes, essa tabela também segue o 
 
 ## Mapa de Navegação
 
-<img width="426" height="542" alt="image" src="https://github.com/user-attachments/assets/5caf7d91-b023-42f2-b52b-cfbcb710ba15" />
+<img width="311" height="599" alt="image" src="https://github.com/user-attachments/assets/3673f9f4-b472-4b10-ab95-47a8736621ab" />
+
 
 ## Vídeo do Protótipo
 
