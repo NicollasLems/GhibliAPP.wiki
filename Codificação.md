@@ -41,19 +41,89 @@
  ### Main
 ```dart
 import 'package:flutter/material.dart';
-import 'package:carousel_slider/carousel_slider.dart';
-import 'package:dots_indicator/dots_indicator.dart';
-import 'package:ghibliapi/films_table.dart';
-import 'package:ghibliapi/persons.dart';
-import 'firstpage.dart';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'filmsclass.dart';
-import 'Credits.dart';
+import 'package:formattingapi/home.dart';
+import 'dart:async';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'methods.dart';
 
 void main() {
-  runApp(const FilmsPage());
+  runApp(const MyApp());
 }
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Página Inicial',
+      home: const StartPage(title: 'Ghibli App'),
+      debugShowCheckedModeBanner: false,
+    );
+  }
+}
+
+class StartPage extends StatefulWidget {
+  const StartPage({super.key, required this.title});
+  final String title;
+
+  @override
+  State<StartPage> createState() => _StartPage();
+}
+
+class _StartPage extends State<StartPage> {
+
+  @override
+  Widget build(BuildContext context) {
+        void iniciar() {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => MyHomePage(title: 'Ghibli Wiki',)),
+      );
+    }
+        Timer(const Duration(seconds: 15), iniciar);
+    return Scaffold(
+      body: Center(
+        child: 
+      Container(
+        width: 300,
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage("Start_Background.png"),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+               buildText("Ghibli Wiki", fontSize: 36, fontColor: Colors.white, fontWeight: FontWeight.bold),
+          LoadingAnimationWidget.hexagonDots(
+                color: Colors.blue,
+                size: 50,
+          )
+            ],
+          ),
+        ),
+      ),
+      )
+    );
+  }
+}
+```
+
+ ### home
+```dart
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:dots_indicator/dots_indicator.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+import 'class.dart';
+import 'FilmsTable.dart';
+import 'Credits.dart';
+import 'main.dart';
+import 'methods.dart';
 
 class FilmsPage extends StatelessWidget {
   const FilmsPage({super.key});
@@ -75,16 +145,20 @@ class MyHomePage extends StatefulWidget {
   final String title;
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<MyHomePage> createState() => Home();
 }
 
-class _MyHomePageState extends State<MyHomePage> {  
+class Home extends State<MyHomePage> {  
+  Future<void> AdicionarURL(String url) async {
+  final Uri uri = Uri.parse(url);
+  launchUrl(uri);
+}
+
   Film? FilteredFilm;
   List<Film> Favoritefilms = [];
   List<Film> films = [];
 
   List<Person> people = [];
-//  List<Person> FindPersonFilm = [];
 
   int currentIndex = 0;
 
@@ -96,8 +170,10 @@ class _MyHomePageState extends State<MyHomePage> {
 void initState(){
   super.initState();
   getFilm();
+  currentIndex = Favoritefilms.length;
 }
-Future<void> getFilm() async{
+
+  Future<void> getFilm() async{
   List url = [
   'https://ghibliapi.vercel.app/films',
   'https://ghibliapi.vercel.app/people',
@@ -111,22 +187,21 @@ Future<void> getFilm() async{
     final List<dynamic> PeopleResponseData = jsonDecode(peopleResponse.body);
     
     setState((){
-  films = FilmResponseData.map((json) => Film.fromJson(json)).toList();
-  people = PeopleResponseData.map((json) => Person.fromJson(json)).toList();
+     films = FilmResponseData.map((json) => Film.fromJson(json)).toList();
+     people = PeopleResponseData.map((json) => Person.fromJson(json)).toList();
       List<String> FavoriteFilms = [
       'Ponyo',
       'Howl\'s Moving Castle',
       'The Wind Rises',
       'Spirited Away',
     ];
-
-    setState(() {
+      if(FavoriteFilms.isNotEmpty){
       Favoritefilms = films.where((film) => FavoriteFilms.contains(film.title)).toList();
-    });
+      currentIndex = Favoritefilms.isNotEmpty ? 0 : 1;
+      }
     });
     }  
      }
-  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -145,13 +220,7 @@ Future<void> getFilm() async{
               alignment: Alignment.center,
               width: 200,
               height: 60,
-              child: Text(
-                "Ghibli Wiki",
-              style: TextStyle(
-                fontSize: 30,
-                color:  Colors.blue,
-              ),
-              ),
+              child: buildText("Ghibli Wiki", fontSize: 30, fontColor:  Colors.blue, fontWeight: FontWeight.normal),
             ),
           
           Container(
@@ -162,25 +231,24 @@ Future<void> getFilm() async{
           ),
 
           child: TextField(
-  onSubmitted: (String inputName) async {
-    var filmFound = films.firstWhere(
-    (film) => (film.title ?? '').toLowerCase() == inputName.toLowerCase(),
-    );
-    
- if (filmFound == ''){
-     Carousel = true;
-     Search = false;
-     filmFound = films.first;
-}
- else{
-  setState((){
-   FilteredFilm = filmFound;
-   Carousel = false;
-   Search = true;
- }
-  );
-}
-},
+          onSubmitted: (String inputName) async {
+          var filmFound = films.firstWhere(
+          (film) => (film.title ?? '').toLowerCase() == inputName.toLowerCase(),
+         );
+           if (filmFound.title!.isEmpty){
+           Carousel = true;
+           Search = false;
+           filmFound = films.first;
+           }
+           else{
+            setState((){
+             FilteredFilm = filmFound;
+             Carousel = false;
+             Search = true;
+           }
+            );
+          }
+          },
             textAlign: TextAlign.left,
             decoration: InputDecoration(
               border: InputBorder.none,
@@ -192,13 +260,12 @@ Future<void> getFilm() async{
             ),
           ),
           ),
-
           SizedBox(
             height: 10,
           ),
-Visibility(
-  visible: Carousel,
-  child:
+          Visibility(
+            visible: Carousel,
+            child:
           Container(
             width: 300,
             height: 200,
@@ -213,14 +280,7 @@ Visibility(
               SizedBox(
                 width: 80,
                 height: 50,
-                child: Text("Escolha dos Editores",
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontStyle: FontStyle.italic,
-                fontSize: 12,
-              ),
-              textAlign: TextAlign.center,
-              ),
+                child: buildText("Escolha dos Editores", fontSize: 12, fontWeight: FontWeight.bold, alignment: TextAlign.center, fontStyle: FontStyle.italic, fontColor: Colors.black),
               ),
               DotsIndicator(
               decorator: DotsDecorator(
@@ -230,7 +290,7 @@ Visibility(
               color: Colors.black,
               ),
               dotsCount: Favoritefilms.length,
-              position: currentIndex.toDouble(),
+              position: (currentIndex.clamp(0, Favoritefilms.length - 1)).toDouble(), // Garante que não ultrapasse do limite ao delimitar um período (valores) que serão passados para double depois.
             ),
             ],
             ),
@@ -287,61 +347,32 @@ Visibility(
 
                 },  
                  icon: Icon(Icons.arrow_back, color: const Color.fromARGB(255, 255, 255, 255),) ),],),
-              
-                 SizedBox(
+                SizedBox(
                   width: 100,
-                  child: Text(FilteredFilm?.title ?? "No Title",
-                  textAlign: TextAlign.center, 
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16
-                  ),
-                  ),
+                  child:
+                   buildText(FilteredFilm?.title ?? "No Title", fontSize: 16, fontWeight: FontWeight.bold, fontColor: Colors.white, alignment: TextAlign.center)
                  ),
                 SizedBox(
                   width: 200,
-                  child: Text(FilteredFilm?.director ?? 'No Director',
-                    textAlign: TextAlign.center, 
-                    style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16
-                  ),),
+                  child: buildText(FilteredFilm?.director ?? 'No Director', fontSize: 16, fontWeight: FontWeight.bold, fontColor: Colors.white, alignment: TextAlign.center)
                  ),
                 SizedBox(
                   width: 200,
                   height: 300,
-                  child: Text(FilteredFilm?.description ?? "No Description",
-                  textAlign: TextAlign.justify,
-                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14
-                  ),),
+                  child: buildText(FilteredFilm?.description ?? "No Description", fontSize: 14, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify)    
                  ),
-             
-
-                
-             
               ],
             ),
           ), ),
-        
-
-Visibility(
-  visible: Carousel,
-  child: Container(
+       Visibility(
+       visible: Carousel,
+       child: Container(
           width: 300,
           height: 50,
           child: Row(
           children: [
             GestureDetector(
-              child: Text("Tabela de filmes",
-            style: TextStyle(
-              fontSize: 20,
-              color: Colors.white,
-            )),
-           
+              child: buildText("Tabela de filmes", fontSize: 20, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),   
               onTap: (){
                   Navigator.push(context,
                   MaterialPageRoute(builder: (context) => FilmsTable(AllFilms: films)));
@@ -374,22 +405,16 @@ Visibility(
                   Container(
                     width: 240,
                     height: 180,
-                    child: Image.network("${film.image}", fit: BoxFit.fill,),
+                    child: GestureDetector(
+                      onTap: (){
+                        //AdicionarURL(film.url ?? 'No Url'); 
+                      },
+                      child: Image.network("${film.image}", fit: BoxFit.fill,),
+                    ) 
               ),
-                  Text(film.title ?? 'No Title', 
-                  style: TextStyle(
-                    color: Colors.white),
-                  ),
-                  Text(film.director ?? "No Director",
-                  style: TextStyle(
-                    color: Colors.white),
-                  ),
-                  Text(film.releaseDate ?? "No Date", 
-                  style: TextStyle(
-                    color: Colors.white),
-                  ),
-                
-
+              buildText(film.title ?? "No Title", fontSize: 15, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),
+              buildText(film.director ?? "No Director", fontSize: 15, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),
+              buildText(film.releaseDate ?? "No Date", fontSize: 15, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),
                ],                
               ),
             ).toList(),
@@ -401,25 +426,24 @@ Visibility(
         Visibility(
           visible: Carousel,
           child: SizedBox(
-              width: 300,
+            height: 40,
+              width: 200,
               child: GestureDetector(
-          onTap: (){
+          onTap: (){      
                   Navigator.push(context,
                   MaterialPageRoute(builder: (context) => CreditsPage()));
                   },
-          child: Text(
-            "CRÉDITOS À API UTILIZADA",
-             textAlign: TextAlign.center,
-             style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: Colors.blue,
-              fontSize: 10,
-             ),),
+          child: Container(
+            alignment: AlignmentDirectional.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(200),
+              color: const Color.fromARGB(122, 10, 35, 78)
+            ),
+            child: buildText("CRÉDITOS À API UTILIZADA", fontSize: 10, fontWeight: FontWeight.bold, fontColor: Colors.blue, alignment: TextAlign.center),
+            )
             ),
             )),
-            SizedBox(
-              height: 36
-            ),
+
             Visibility(
           visible: Carousel,
             child:
@@ -432,207 +456,382 @@ Visibility(
                 spacing: 80,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-
                   IconButton(onPressed: (){
                   Navigator.push(context,
-                  MaterialPageRoute(builder: (context) => StartPage()));
+                  MaterialPageRoute(builder: (context) => MyApp()));
                   }, icon: Icon(Icons.home, color: Colors.white,)),
                 ],
-              )
-              
+              )       
               )
               ) 
-          ],
-        
-          
+          ], 
         ),
       ),
       )
-      
-      
-
     );
   }
 }
 ```
 
- ### FirstPage
+ ### FilmsTable
 ```dart
-import 'dart:async';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'main.dart';
-import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:carousel_slider/carousel_slider.dart';
+import 'package:dots_indicator/dots_indicator.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 
-class StartPage extends StatelessWidget {
-  const StartPage({super.key});
+import 'class.dart';
+import 'FilmsTable.dart';
+import 'Credits.dart';
+import 'main.dart';
+import 'methods.dart';
+
+class FilmsPage extends StatelessWidget {
+  const FilmsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Página Inicial',
-      home: const HomeStartPage(title: 'Ghibli App'),
+      title: 'Filmes',
+      home: const MyHomePage(title: 'Ghibli Wiki'),
       debugShowCheckedModeBanner: false,
     );
   }
 }
 
-class HomeStartPage extends StatefulWidget {
-  const HomeStartPage({super.key, required this.title});
+
+class MyHomePage extends StatefulWidget {
+  const MyHomePage({super.key, required this.title});
+
   final String title;
 
   @override
-  State<HomeStartPage> createState() => _HomeStartPageState();
+  State<MyHomePage> createState() => Home();
 }
 
-class _HomeStartPageState extends State<HomeStartPage> {
+class Home extends State<MyHomePage> {  
+  Future<void> AdicionarURL(String url) async {
+  final Uri uri = Uri.parse(url);
+  launchUrl(uri);
+}
+
+  Film? FilteredFilm;
+  List<Film> Favoritefilms = [];
+  List<Film> films = [];
+
+  List<Person> people = [];
+
+  int currentIndex = 0;
+
+  bool HasImage = true;
+  bool Carousel = true;
+  bool Search = false;
+
+@override
+void initState(){
+  super.initState();
+  getFilm();
+  currentIndex = Favoritefilms.length;
+}
+
+  Future<void> getFilm() async{
+  List url = [
+  'https://ghibliapi.vercel.app/films',
+  'https://ghibliapi.vercel.app/people',
+  ];
+
+  var filmsResponse = await http.get(Uri.parse(url[0]));
+  var peopleResponse = await http.get(Uri.parse(url[1]));
+
+  if (filmsResponse.statusCode == 200 && peopleResponse.statusCode == 200){
+    final List<dynamic> FilmResponseData = jsonDecode(filmsResponse.body);
+    final List<dynamic> PeopleResponseData = jsonDecode(peopleResponse.body);
+    
+    setState((){
+     films = FilmResponseData.map((json) => Film.fromJson(json)).toList();
+     people = PeopleResponseData.map((json) => Person.fromJson(json)).toList();
+      List<String> FavoriteFilms = [
+      'Ponyo',
+      'Howl\'s Moving Castle',
+      'The Wind Rises',
+      'Spirited Away',
+    ];
+      if(FavoriteFilms.isNotEmpty){
+      Favoritefilms = films.where((film) => FavoriteFilms.contains(film.title)).toList();
+      currentIndex = Favoritefilms.isNotEmpty ? 0 : 1;
+      }
+    });
+    }  
+     }
   @override
   Widget build(BuildContext context) {
-        void iniciar() {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => MyHomePage(title: '',)));
-    }
-        Timer(const Duration(seconds: 15), iniciar);
     return Scaffold(
-      body: Center(
-        child: 
-      Container(
-        width: 300,
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage("Start_Background.png"),
-            fit: BoxFit.cover,
+      body: Container(
+        decoration: BoxDecoration(
+          image: DecorationImage(image: AssetImage("Films_Background.png"),
+          opacity: 1,
           ),
         ),
         child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                "Ghibli Wiki",
-                style: TextStyle(
-                  fontSize: 36,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-          LoadingAnimationWidget.hexagonDots(
-                color: const Color.fromARGB(255, 2, 26, 82),
-                size: 50,
-          )
-            ],
+         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children:[
+
+            Container(
+              alignment: Alignment.center,
+              width: 200,
+              height: 60,
+              child: buildText("Ghibli Wiki", fontSize: 30, fontColor:  Colors.blue, fontWeight: FontWeight.normal),
+            ),
+          
+          Container(
+            width: 300,
+            decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(30)
           ),
+
+          child: TextField(
+          onSubmitted: (String inputName) async {
+          var filmFound = films.firstWhere(
+          (film) => (film.title ?? '').toLowerCase() == inputName.toLowerCase(),
+         );
+           if (filmFound.title!.isEmpty){
+           Carousel = true;
+           Search = false;
+           filmFound = films.first;
+           }
+           else{
+            setState((){
+             FilteredFilm = filmFound;
+             Carousel = false;
+             Search = true;
+           }
+            );
+          }
+          },
+            textAlign: TextAlign.left,
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              icon: Icon(Icons.zoom_in, color: Colors.black,),
+              hintText: "buscar",
+              hintStyle: TextStyle(
+              color: Colors.grey,
+              ),
+            ),
+          ),
+          ),
+          SizedBox(
+            height: 10,
+          ),
+          Visibility(
+            visible: Carousel,
+            child:
+          Container(
+            width: 300,
+            height: 200,
+            decoration: BoxDecoration(
+              image: DecorationImage(image: AssetImage("Favorites_Background.png"), fit: BoxFit.fill)
+            ),
+            child: Row(
+            children: [
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+              SizedBox(
+                width: 80,
+                height: 50,
+                child: buildText("Escolha dos Editores", fontSize: 12, fontWeight: FontWeight.bold, alignment: TextAlign.center, fontStyle: FontStyle.italic, fontColor: Colors.black),
+              ),
+              DotsIndicator(
+              decorator: DotsDecorator(
+              size: const Size(5, 5),
+              activeColor: Colors.grey,
+              activeSize: const Size(5,5),
+              color: Colors.black,
+              ),
+              dotsCount: Favoritefilms.length,
+              position: (currentIndex.clamp(0, Favoritefilms.length - 1)).toDouble(), // Garante que não ultrapasse do limite ao delimitar um período (valores) que serão passados para double depois.
+            ),
+            ],
+            ),
+
+            Container(
+              width: 215,
+              height: 220,
+              child: CarouselSlider(
+            options: CarouselOptions(
+            viewportFraction: 1,
+            enlargeCenterPage: true,
+            enableInfiniteScroll: true,
+            autoPlay: true,
+            onPageChanged:(index, reason) => 
+            setState((){
+               currentIndex = index;
+              }),
+            
+            
+          ),
+              items: Favoritefilms.map((favoritefilm) => Container( 
+              decoration: BoxDecoration(
+              image: DecorationImage(
+              image: NetworkImage("${favoritefilm.image}"),
+              fit: BoxFit.fill,
+              )
+              ),
+            )
+            ).toList(),
+               ),	
+            )
+          
+            ],
+            )
+          ),
+          ),
+          Visibility(
+            visible: Search,
+            child: Container(
+              decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              image: DecorationImage(image: NetworkImage(FilteredFilm?.image ?? 'No Image'), opacity: 0.3, fit: BoxFit.fill)
+              ),
+              height: 500,
+              width: 300,
+            child: Column(
+              children: [
+                Row(children: [  
+                IconButton(onPressed: (){
+                      setState(() {
+                        Carousel = true;
+                        Search = false;
+                        });
+
+                },  
+                 icon: Icon(Icons.arrow_back, color: const Color.fromARGB(255, 255, 255, 255),) ),],),
+                SizedBox(
+                  width: 100,
+                  child:
+                   buildText(FilteredFilm?.title ?? "No Title", fontSize: 16, fontWeight: FontWeight.bold, fontColor: Colors.white, alignment: TextAlign.center)
+                 ),
+                SizedBox(
+                  width: 200,
+                  child: buildText(FilteredFilm?.director ?? 'No Director', fontSize: 16, fontWeight: FontWeight.bold, fontColor: Colors.white, alignment: TextAlign.center)
+                 ),
+                SizedBox(
+                  width: 200,
+                  height: 300,
+                  child: buildText(FilteredFilm?.description ?? "No Description", fontSize: 14, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify)    
+                 ),
+              ],
+            ),
+          ), ),
+       Visibility(
+       visible: Carousel,
+       child: Container(
+          width: 300,
+          height: 50,
+          child: Row(
+          children: [
+            GestureDetector(
+              child: buildText("Tabela de filmes", fontSize: 20, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),   
+              onTap: (){
+                  Navigator.push(context,
+                  MaterialPageRoute(builder: (context) => FilmsTable(AllFilms: films)));
+                  },
+            ),
+            Icon(Icons.arrow_circle_right, color: Colors.white, size: 20),
+          ],
+          ),
+        ),),
+      
+        Visibility(
+          visible: Carousel,
+          child: Container(
+            width: 302,
+            height: 260,
+          child: SizedBox(
+            width: 300,
+            height: 200,
+            child: CarouselSlider(
+            options: CarouselOptions(
+            enlargeFactor: 0,
+            viewportFraction: 0.6,
+            enlargeCenterPage: true,
+            enableInfiniteScroll: true,
+            autoPlay: true,
+          ),
+              items: films.map((film) => 
+              Column(
+                children: [
+                  Container(
+                    width: 240,
+                    height: 180,
+                    child: GestureDetector(
+                      onTap: (){
+                        //AdicionarURL(film.url ?? 'No Url'); 
+                      },
+                      child: Image.network("${film.image}", fit: BoxFit.fill,),
+                    ) 
+              ),
+              buildText(film.title ?? "No Title", fontSize: 15, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),
+              buildText(film.director ?? "No Director", fontSize: 15, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),
+              buildText(film.releaseDate ?? "No Date", fontSize: 15, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),
+               ],                
+              ),
+            ).toList(),
+               ),
+            ),
+            ),
+        ),
+        
+        Visibility(
+          visible: Carousel,
+          child: SizedBox(
+            height: 40,
+              width: 200,
+              child: GestureDetector(
+          onTap: (){      
+                  Navigator.push(context,
+                  MaterialPageRoute(builder: (context) => CreditsPage()));
+                  },
+          child: Container(
+            alignment: AlignmentDirectional.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(200),
+              color: const Color.fromARGB(122, 10, 35, 78)
+            ),
+            child: buildText("CRÉDITOS À API UTILIZADA", fontSize: 10, fontWeight: FontWeight.bold, fontColor: Colors.blue, alignment: TextAlign.center),
+            )
+            ),
+            )),
+
+            Visibility(
+          visible: Carousel,
+            child:
+            Container(
+            width: 330,
+            height: 50,
+            decoration: BoxDecoration(
+          ),
+                child: Row(
+                spacing: 80,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(onPressed: (){
+                  Navigator.push(context,
+                  MaterialPageRoute(builder: (context) => MyApp()));
+                  }, icon: Icon(Icons.home, color: Colors.white,)),
+                ],
+              )       
+              )
+              ) 
+          ], 
         ),
       ),
       )
-    );
-  }
-}
-```
-
- ### Films_Table
-```dart
-import 'package:flutter/material.dart';
-import 'package:ghibliapi/Credits.dart';
-import 'package:ghibliapi/main.dart';
-import 'filmsclass.dart';
-
-class FilmsTable extends StatefulWidget {
-  final List<Film> AllFilms;
-  
-  const FilmsTable({super.key, required  this.AllFilms});
-
-  @override
-  State<FilmsTable> createState() => _FilmsTableState();
-}
-
-class _FilmsTableState extends State<FilmsTable> {
-
-
-
-  @override
-  
-  void initState() {
-    super.initState();
-    ();
-  }
-
-
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      floatingActionButton: IconButton(onPressed:() {
-      Navigator.push(context,
-      MaterialPageRoute(builder: (context) => FilmsPage()));
-      }, icon: Icon(Icons.subdirectory_arrow_left_outlined, color: Colors.white,)),
-
-      body: ListView.builder(
-        itemExtent: 300,
-        itemCount: widget.AllFilms.length,
-        itemBuilder: (context, index) {
-          final film = widget.AllFilms[index];
-          return Container(
-            decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 4, 44, 64),
-            ),
-            child: Row(
-              mainAxisAlignment:MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 450,
-                  height: 600,
-                  child:  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadiusDirectional.circular(20),
-                      color: const Color.fromARGB(31, 108, 196, 255),
-                    ),
-                    child: Row(
-
-                   mainAxisAlignment:MainAxisAlignment.center,
-                  children: [ 
-                  SizedBox(
-                    width: 200,
-                    height: 250,
-                    child: Image(image: NetworkImage(film.image ?? "No Image"), fit: BoxFit.fill,),
-                  ),
-                 SizedBox(
-                  width: 10,
-                 ),
-                Column(
-                  children: [
-                    Text(film.title ?? "No Title", style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                      ),),
-                   Text(film.releaseDate ?? "No Date", style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                      ),),
-                           SizedBox(
-                      width: 200,
-                      height: 200,
-                      child:  Text(film.description ?? "No Desc", textAlign: TextAlign.justify, style: TextStyle(
-                        fontSize: 10,
-                        color: Colors.white
-                      ),),
-                           )
-                                 
-                  ],
-                     ),
-                     
-                  ]
-
-                ),
-                  ),
-               
-
-
-                )
-              ],
-
-            ),
-          );
-        },
-      ),
     );
   }
 }
@@ -640,11 +839,11 @@ class _FilmsTableState extends State<FilmsTable> {
 
  ### Credits
 ```dart
-import 'package:flutter/material.dart';
-import 'package:ghibliapi/main.dart';
-import 'firstpage.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import 'package:flutter/material.dart';
+import 'package:formattingapi/home.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'methods.dart';
 void main() {
   runApp(const CreditsPage());
 }
@@ -678,7 +877,7 @@ class _MyHomePageState extends State<MyHomePage> {
   launchUrl(uri);
 }
 
-  @override
+   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
@@ -698,13 +897,7 @@ class _MyHomePageState extends State<MyHomePage> {
               alignment: Alignment.center,
               width: 200,
               height: 60,
-              child: Text(
-                "Ghibli Wiki",
-              style: TextStyle(
-                fontSize: 30,
-                color:  Colors.blue,
-              ),
-              ),
+              child: buildText("Ghibli Wiki", fontSize: 30, fontColor: Colors.blue)
             ),
             SizedBox(
               height: 50,
@@ -737,30 +930,10 @@ class _MyHomePageState extends State<MyHomePage> {
                     color: const Color.fromARGB(255, 0, 195, 255)
                     ),),
                   ),
-                    Text("Descrição:", style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white
-                  ),),
-
-                    Text("API destinada à filmes do Estúdio Ghibli. Dessa forma, possui o título do filme, diretor, ano de lançamento, imagem, personagens, espécies, veículos, dentre muitos outros dados. Pegamos algumas dessas informações para trazer um breve resumo de cada filme dentro dessa API, além de seu título, diretor e descrição, pegamos também as próprias imagens do filme respectivo.",  textAlign: TextAlign.justify, style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white
-                  ),),
-
-
-                    Text("Comandos:", style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white
-                  ),),
-              
-                    Text("Para a construção do conteúdo desse aplicativo, foi-se utilizado do GET para pegar dados da API.", textAlign: TextAlign.justify, style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white
-                  ),),
-
-
+                  buildText("Descrição", fontSize: 15, fontWeight: FontWeight.bold, fontColor: Colors.white, alignment: TextAlign.justify),
+                  buildText("API destinada à filmes do Estúdio Ghibli. Dessa forma, possui o título do filme, diretor, ano de lançamento, imagem, personagens, espécies, veículos, dentre muitos outros dados. Pegamos algumas dessas informações para trazer um breve resumo de cada filme dentro dessa API, além de seu título, diretor e descrição, pegamos também as próprias imagens do filme respectivo.", fontSize: 12, fontWeight: FontWeight.normal, fontColor: Colors.white),
+                  buildText("Comandos.", fontSize: 15, fontWeight: FontWeight.bold, fontColor: Colors.white),
+                  buildText("Para a construção do conteúdo desse aplicativo, foi-se utilizado do GET para pegar dados da API.", fontSize: 15, fontWeight: FontWeight.normal, fontColor: Colors.white),
                 ],
               ),
             ),
@@ -811,7 +984,7 @@ class _MyHomePageState extends State<MyHomePage> {
 }
 ```
 
- ### FilmsClass
+ ### class
 ```dart
 class Film {
   String? id;
@@ -886,10 +1059,32 @@ class Film {
 }
 ```
 
+## MethodsClass
+```csharp
+import 'package:flutter/material.dart';
+
+Widget buildText(String content,
+  {
+double fontSize = 10,
+Color fontColor = Colors.white,
+FontWeight fontWeight = FontWeight.bold,
+TextAlign alignment = TextAlign.center,
+FontStyle fontStyle = FontStyle.normal,
+  }) {
+    return Text(
+      content,
+      textAlign: alignment,
+      style: TextStyle(
+        fontSize: fontSize,
+        color: fontColor,
+        fontWeight: fontWeight,
+        fontStyle: fontStyle,
+      ),
+    );
+  }
+```
+ - Foi criado um construtor para os textos da página, para assim, otimizar e organizar melhor o código. Ele possui atributos previamente definidos que serão aplicados caso não seja passada outra definição ao mesmo.
+
 ## Vídeo do Protótipo Funcional em Dart:
 
 https://github.com/user-attachments/assets/53ecb1de-e6b4-4a06-87bc-cbfc0c3902b4
-
-## Correções a Serem Feitas:
-
- - Main.dart: Um erro com os "DOTS" (pontos do carousel de filmes favoritos) que até que seja feita a conexão e os filmes sejam reconhecidos, fica com um tamanho (length) indefinido, ou seja, causa um erro de "Dots precisa ser superior à zero". Além disso, a exclusão de um filme com imagem nula (a qual está tendo erro para reconhecer).
