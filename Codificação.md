@@ -1087,4 +1087,4 @@ FontStyle fontStyle = FontStyle.normal,
 
 ## Vídeo do Protótipo Funcional em Dart:
 
-https://github.com/user-attachments/assets/53ecb1de-e6b4-4a06-87bc-cbfc0c3902b4
+https://github.com/user-attachments/assets/ebde11fd-4cfd-410d-935e-dca9e3cdbe61
