@@ -473,6 +473,12 @@ void initState(){
 }
 ```
 
+ - ```currentIndex = Favoritefilms.isNotEmpty ? 0 : 1;
+```: O ? Faz a função de um if-else, atribuindo o valor da esquerda se for verdadeiro(0). Se for falso, aplica o da direita (1) ao Index utilizado nos "dots" (pontos) da main.
+
+- ```position: (currentIndex.clamp(0, Favoritefilms.length - 1)).toDouble(),
+```: Esse trecho está criando um limite para o valor do "position" dos "dots". Esse limite sendo entre 0 e o tamanho dos filmes favoritos (que são 5, porém, o valor limite será 4, já que os elementos de um array começam em 0). 
+
  ### FilmsTable
 ```dart
 import 'package:flutter/cupertino.dart';
