@@ -73,7 +73,7 @@ class StartPage extends StatefulWidget {
 class _StartPage extends State<StartPage> {
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) async {
         void iniciar() {
       Navigator.push(context, MaterialPageRoute(builder: (context) => MyHomePage(title: 'Ghibli Wiki',)),
       );
@@ -170,7 +170,7 @@ class Home extends State<MyHomePage> {
 void initState(){
   super.initState();
   getFilm();
-  currentIndex = Favoritefilms.length;
+  currentIndex = 0;
 }
 
   Future<void> getFilm() async{
@@ -197,7 +197,7 @@ void initState(){
     ];
       if(FavoriteFilms.isNotEmpty){
       Favoritefilms = films.where((film) => FavoriteFilms.contains(film.title)).toList();
-      currentIndex = Favoritefilms.isNotEmpty ? 0 : 1;
+      currentIndex = Favoritefilms.isNotEmpty ? 0 : 0;
       }
     });
     }  
@@ -233,7 +233,7 @@ void initState(){
           child: TextField(
           onSubmitted: (String inputName) async {
           var filmFound = films.firstWhere(
-          (film) => (film.title ?? '').toLowerCase() == inputName.toLowerCase(),
+          (film) => (film.title ?? 'Spirited Away').toLowerCase() == inputName.toLowerCase(),
          );
            if (filmFound.title!.isEmpty){
            Carousel = true;
@@ -289,8 +289,8 @@ void initState(){
               activeSize: const Size(5,5),
               color: Colors.black,
               ),
-              dotsCount: Favoritefilms.length,
-              position: (currentIndex.clamp(0, Favoritefilms.length - 1)).toDouble(), // Garante que não ultrapasse do limite ao delimitar um período (valores) que serão passados para double depois.
+              dotsCount: Favoritefilms.length > 0 ? Favoritefilms.length : 5,
+              position: currentIndex.toDouble(),
             ),
             ],
             ),
@@ -473,373 +473,105 @@ void initState(){
 }
 ```
 
- - ```currentIndex = Favoritefilms.isNotEmpty ? 0 : 1;
+ - ```dotsCount: Favoritefilms.length > 0 ? Favoritefilms.length : 5,
 ```: O ? Faz a função de um if-else, atribuindo o valor da esquerda se for verdadeiro(0). Se for falso, aplica o da direita (1) ao Index utilizado nos "dots" (pontos) da main.
 
-- ```position: (currentIndex.clamp(0, Favoritefilms.length - 1)).toDouble(),
-```: Esse trecho está criando um limite para o valor do "position" dos "dots". Esse limite sendo entre 0 e o tamanho dos filmes favoritos (que são 5, porém, o valor limite será 4, já que os elementos de um array começam em 0). 
+- ```position: currentIndex.toDouble(),
+``` && ```currentIndex = Favoritefilms.isNotEmpty ? 0 : 0;``` : No primeiro trecho, estamos pegando o valor do ```currentIndex``` e o transformando para o formato ```Double``` pedido pelo ```position``` do "Dots". E o segundo trecho serve para que impeça possíveis erros com um valor nulo de filmes favoritos (que ocorria devido à um atraso para pegar os dados da API). Se for falsoo faz o valor ser zero. Se for verdadeiro, também faz zero, deixando assim, com algum valor e não somente nulo.
 
  ### FilmsTable
 ```dart
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:carousel_slider/carousel_slider.dart';
-import 'package:dots_indicator/dots_indicator.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-
+import 'home.dart';
 import 'class.dart';
-import 'FilmsTable.dart';
-import 'Credits.dart';
-import 'main.dart';
 import 'methods.dart';
 
-class FilmsPage extends StatelessWidget {
-  const FilmsPage({super.key});
+class FilmsTable extends StatefulWidget {
+  final List<Film> AllFilms;
+  
+  const FilmsTable({super.key, required this.AllFilms});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Filmes',
-      home: const MyHomePage(title: 'Ghibli Wiki'),
-      debugShowCheckedModeBanner: false,
-    );
+  State<FilmsTable> createState() => _FilmsTable();
+}
+
+class _FilmsTable extends State<FilmsTable> {
+
+
+
+  @override
+  
+  void initState() {
+    super.initState();
+    ();
   }
-}
 
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
 
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => Home();
-}
-
-class Home extends State<MyHomePage> {  
-  Future<void> AdicionarURL(String url) async {
-  final Uri uri = Uri.parse(url);
-  launchUrl(uri);
-}
-
-  Film? FilteredFilm;
-  List<Film> Favoritefilms = [];
-  List<Film> films = [];
-
-  List<Person> people = [];
-
-  int currentIndex = 0;
-
-  bool HasImage = true;
-  bool Carousel = true;
-  bool Search = false;
-
-@override
-void initState(){
-  super.initState();
-  getFilm();
-  currentIndex = Favoritefilms.length;
-}
-
-  Future<void> getFilm() async{
-  List url = [
-  'https://ghibliapi.vercel.app/films',
-  'https://ghibliapi.vercel.app/people',
-  ];
-
-  var filmsResponse = await http.get(Uri.parse(url[0]));
-  var peopleResponse = await http.get(Uri.parse(url[1]));
-
-  if (filmsResponse.statusCode == 200 && peopleResponse.statusCode == 200){
-    final List<dynamic> FilmResponseData = jsonDecode(filmsResponse.body);
-    final List<dynamic> PeopleResponseData = jsonDecode(peopleResponse.body);
-    
-    setState((){
-     films = FilmResponseData.map((json) => Film.fromJson(json)).toList();
-     people = PeopleResponseData.map((json) => Person.fromJson(json)).toList();
-      List<String> FavoriteFilms = [
-      'Ponyo',
-      'Howl\'s Moving Castle',
-      'The Wind Rises',
-      'Spirited Away',
-    ];
-      if(FavoriteFilms.isNotEmpty){
-      Favoritefilms = films.where((film) => FavoriteFilms.contains(film.title)).toList();
-      currentIndex = Favoritefilms.isNotEmpty ? 0 : 1;
-      }
-    });
-    }  
-     }
-  @override
+   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          image: DecorationImage(image: AssetImage("Films_Background.png"),
-          opacity: 1,
-          ),
-        ),
-        child: Center(
-         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children:[
+      floatingActionButton: IconButton(onPressed:() async {
+      Navigator.push(context,
+      MaterialPageRoute(builder: (context) => FilmsPage()));
+      }, icon: Icon(Icons.subdirectory_arrow_left_outlined, color: Colors.white,)),
 
-            Container(
-              alignment: Alignment.center,
-              width: 200,
-              height: 60,
-              child: buildText("Ghibli Wiki", fontSize: 30, fontColor:  Colors.blue, fontWeight: FontWeight.normal),
-            ),
-          
-          Container(
-            width: 300,
+      body: ListView.builder(
+        itemExtent: 300,
+        itemCount: widget.AllFilms.length,
+        itemBuilder: (context, index) {
+          final film = widget.AllFilms[index];
+          return Container(
             decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30)
-          ),
-
-          child: TextField(
-          onSubmitted: (String inputName) async {
-          var filmFound = films.firstWhere(
-          (film) => (film.title ?? '').toLowerCase() == inputName.toLowerCase(),
-         );
-           if (filmFound.title!.isEmpty){
-           Carousel = true;
-           Search = false;
-           filmFound = films.first;
-           }
-           else{
-            setState((){
-             FilteredFilm = filmFound;
-             Carousel = false;
-             Search = true;
-           }
-            );
-          }
-          },
-            textAlign: TextAlign.left,
-            decoration: InputDecoration(
-              border: InputBorder.none,
-              icon: Icon(Icons.zoom_in, color: Colors.black,),
-              hintText: "buscar",
-              hintStyle: TextStyle(
-              color: Colors.grey,
-              ),
-            ),
-          ),
-          ),
-          SizedBox(
-            height: 10,
-          ),
-          Visibility(
-            visible: Carousel,
-            child:
-          Container(
-            width: 300,
-            height: 200,
-            decoration: BoxDecoration(
-              image: DecorationImage(image: AssetImage("Favorites_Background.png"), fit: BoxFit.fill)
+              color: const Color.fromARGB(255, 4, 44, 64),
             ),
             child: Row(
-            children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment:MainAxisAlignment.center,
               children: [
-              SizedBox(
-                width: 80,
-                height: 50,
-                child: buildText("Escolha dos Editores", fontSize: 12, fontWeight: FontWeight.bold, alignment: TextAlign.center, fontStyle: FontStyle.italic, fontColor: Colors.black),
-              ),
-              DotsIndicator(
-              decorator: DotsDecorator(
-              size: const Size(5, 5),
-              activeColor: Colors.grey,
-              activeSize: const Size(5,5),
-              color: Colors.black,
-              ),
-              dotsCount: Favoritefilms.length,
-              position: (currentIndex.clamp(0, Favoritefilms.length - 1)).toDouble(), // Garante que não ultrapasse do limite ao delimitar um período (valores) que serão passados para double depois.
-            ),
-            ],
-            ),
+                SizedBox(
+                  width: 450,
+                  height: 600,
+                  child:  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadiusDirectional.circular(20),
+                      color: const Color.fromARGB(31, 108, 196, 255),
+                    ),
+                    child: Row(
 
-            Container(
-              width: 215,
-              height: 220,
-              child: CarouselSlider(
-            options: CarouselOptions(
-            viewportFraction: 1,
-            enlargeCenterPage: true,
-            enableInfiniteScroll: true,
-            autoPlay: true,
-            onPageChanged:(index, reason) => 
-            setState((){
-               currentIndex = index;
-              }),
-            
-            
-          ),
-              items: Favoritefilms.map((favoritefilm) => Container( 
-              decoration: BoxDecoration(
-              image: DecorationImage(
-              image: NetworkImage("${favoritefilm.image}"),
-              fit: BoxFit.fill,
-              )
-              ),
-            )
-            ).toList(),
-               ),	
-            )
-          
-            ],
-            )
-          ),
-          ),
-          Visibility(
-            visible: Search,
-            child: Container(
-              decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              image: DecorationImage(image: NetworkImage(FilteredFilm?.image ?? 'No Image'), opacity: 0.3, fit: BoxFit.fill)
-              ),
-              height: 500,
-              width: 300,
-            child: Column(
-              children: [
-                Row(children: [  
-                IconButton(onPressed: (){
-                      setState(() {
-                        Carousel = true;
-                        Search = false;
-                        });
-
-                },  
-                 icon: Icon(Icons.arrow_back, color: const Color.fromARGB(255, 255, 255, 255),) ),],),
-                SizedBox(
-                  width: 100,
-                  child:
-                   buildText(FilteredFilm?.title ?? "No Title", fontSize: 16, fontWeight: FontWeight.bold, fontColor: Colors.white, alignment: TextAlign.center)
+                   mainAxisAlignment:MainAxisAlignment.center,
+                  children: [ 
+                  SizedBox(
+                    width: 200,
+                    height: 250,
+                    child: Image(image: NetworkImage(film.image ?? "No Image"), fit: BoxFit.fill,),
+                  ),
+                 SizedBox(
+                  width: 10,
                  ),
+                Column(
+                  children: [
+                      buildText(film.title ?? 'No Title', fontSize: 10, fontColor: Colors.white, fontWeight: FontWeight.bold, alignment: TextAlign.center),
+                      buildText(film.releaseDate ?? 'No Date', fontSize: 5, fontColor: Colors.white, fontWeight: FontWeight.bold, alignment: TextAlign.center),
                 SizedBox(
-                  width: 200,
-                  child: buildText(FilteredFilm?.director ?? 'No Director', fontSize: 16, fontWeight: FontWeight.bold, fontColor: Colors.white, alignment: TextAlign.center)
-                 ),
-                SizedBox(
-                  width: 200,
-                  height: 300,
-                  child: buildText(FilteredFilm?.description ?? "No Description", fontSize: 14, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify)    
-                 ),
+                      width: 200,
+                      height: 200,
+                      child: buildText(film.description ?? 'No Desc', fontSize: 5,  fontColor: Colors.white, fontWeight: FontWeight.bold, alignment: TextAlign.justify)
+                      )     
+                  ],
+                     ),
+                  ]
+                ),
+                  ),   
+                )
               ],
             ),
-          ), ),
-       Visibility(
-       visible: Carousel,
-       child: Container(
-          width: 300,
-          height: 50,
-          child: Row(
-          children: [
-            GestureDetector(
-              child: buildText("Tabela de filmes", fontSize: 20, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),   
-              onTap: (){
-                  Navigator.push(context,
-                  MaterialPageRoute(builder: (context) => FilmsTable(AllFilms: films)));
-                  },
-            ),
-            Icon(Icons.arrow_circle_right, color: Colors.white, size: 20),
-          ],
-          ),
-        ),),
-      
-        Visibility(
-          visible: Carousel,
-          child: Container(
-            width: 302,
-            height: 260,
-          child: SizedBox(
-            width: 300,
-            height: 200,
-            child: CarouselSlider(
-            options: CarouselOptions(
-            enlargeFactor: 0,
-            viewportFraction: 0.6,
-            enlargeCenterPage: true,
-            enableInfiniteScroll: true,
-            autoPlay: true,
-          ),
-              items: films.map((film) => 
-              Column(
-                children: [
-                  Container(
-                    width: 240,
-                    height: 180,
-                    child: GestureDetector(
-                      onTap: (){
-                        //AdicionarURL(film.url ?? 'No Url'); 
-                      },
-                      child: Image.network("${film.image}", fit: BoxFit.fill,),
-                    ) 
-              ),
-              buildText(film.title ?? "No Title", fontSize: 15, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),
-              buildText(film.director ?? "No Director", fontSize: 15, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),
-              buildText(film.releaseDate ?? "No Date", fontSize: 15, fontWeight: FontWeight.normal, fontColor: Colors.white, alignment: TextAlign.justify),
-               ],                
-              ),
-            ).toList(),
-               ),
-            ),
-            ),
-        ),
-        
-        Visibility(
-          visible: Carousel,
-          child: SizedBox(
-            height: 40,
-              width: 200,
-              child: GestureDetector(
-          onTap: (){      
-                  Navigator.push(context,
-                  MaterialPageRoute(builder: (context) => CreditsPage()));
-                  },
-          child: Container(
-            alignment: AlignmentDirectional.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(200),
-              color: const Color.fromARGB(122, 10, 35, 78)
-            ),
-            child: buildText("CRÉDITOS À API UTILIZADA", fontSize: 10, fontWeight: FontWeight.bold, fontColor: Colors.blue, alignment: TextAlign.center),
-            )
-            ),
-            )),
-
-            Visibility(
-          visible: Carousel,
-            child:
-            Container(
-            width: 330,
-            height: 50,
-            decoration: BoxDecoration(
-          ),
-                child: Row(
-                spacing: 80,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  IconButton(onPressed: (){
-                  Navigator.push(context,
-                  MaterialPageRoute(builder: (context) => MyApp()));
-                  }, icon: Icon(Icons.home, color: Colors.white,)),
-                ],
-              )       
-              )
-              ) 
-          ], 
-        ),
+          );
+        },
       ),
-      )
+      
     );
   }
+
 }
 ```
 
@@ -964,7 +696,7 @@ class _MyHomePageState extends State<MyHomePage> {
                 child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  IconButton(onPressed: (){
+                  IconButton(onPressed: () async{
                   Navigator.push(context,
                   MaterialPageRoute(builder: (context) => FilmsPage()));
                   }, icon: Icon(Icons.home, color: const Color.fromARGB(255, 255, 255, 255))),
