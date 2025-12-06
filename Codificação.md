@@ -473,8 +473,7 @@ void initState(){
 }
 ```
 
- - ```dotsCount: Favoritefilms.length > 0 ? Favoritefilms.length : 5,
-```: O ? Faz a função de um if-else, atribuindo o valor da esquerda se for verdadeiro(0). Se for falso, aplica o da direita (1) ao Index utilizado nos "dots" (pontos) da main.
+ - ```dotsCount: Favoritefilms.length > 0 ? Favoritefilms.length : 5, ```: O ? Faz a função de um if-else, atribuindo o valor da esquerda se for verdadeiro(0). Se for falso, aplica o da direita (1) ao Index utilizado nos "dots" (pontos) da main.
 
 - ```position: currentIndex.toDouble(),``` && ```currentIndex = Favoritefilms.isNotEmpty ? 0 : 0;``` : No primeiro trecho, estamos pegando o valor do ```currentIndex``` e o transformando para o formato ```Double``` pedido pelo ```position``` do "Dots". E o segundo trecho serve para que impeça possíveis erros com um valor nulo de filmes favoritos (que ocorria devido à um atraso para pegar os dados da API). Se for falsoo faz o valor ser zero. Se for verdadeiro, também faz zero, deixando assim, com algum valor e não somente nulo.
 
